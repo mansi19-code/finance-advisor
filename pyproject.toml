@@ -1,8 +1,17 @@
-File "<frozen importlib._bootstrap_external>", line 999, in exec_module
-File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
-File "/var/task/index.py", line 1, in <module>
-from app import create_app
-File "/var/task/app/__init__.py", line 2, in <module>
-from flask import Flask
-ModuleNotFoundError: No module named 'flask'
-Python process exited with exit status: 1. The logs above can help with debugging the issue.
+[project]
+name = "finance-advisor"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "Flask>=3.0.0",
+    "Flask-SQLAlchemy>=3.1.0",
+    "Flask-Login>=0.6.3",
+    "Flask-CORS>=4.0.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+    "google-genai>=0.1.0",
+    "pytest>=8.0.0"
+]
+
+[tool.vercel]
+entrypoint = "index:app"
