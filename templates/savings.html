@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Savings Goals - Personal Finance Advisor Bot{% endblock %}
+{% block page_heading %}Savings Goals Tracker{% endblock %}
+{% block page_subheading %}Define financial milestones, monitor progress, and estimate required monthly contributions{% endblock %}
+
+{% block content %}
+<!-- Overview Cards -->
+<div class="metrics-grid">
+  <div class="metric-card savings">
+    <div class="metric-header">
+      <span class="metric-label">Total Saved Toward Goals</span>
+      <div class="metric-icon-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+    </div>
+    <div class="metric-value amount" id="overviewTotalGoalSaved">₹0.00</div>
+    <div class="metric-sub" id="activeGoalsCount">0 active goals</div>
+  </div>
+
+  <div class="metric-card budget">
+    <div class="metric-header">
+      <span class="metric-label">Total Target Value</span>
+      <div class="metric-icon-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </div>
+    </div>
+    <div class="metric-value amount" id="overviewTotalGoalTarget">₹0.00</div>
+    <div class="metric-sub">Cumulative milestone targets</div>
+  </div>
+
+  <div class="metric-card rate">
+    <div class="metric-header">
+      <span class="metric-label">Aggregate Progress</span>
+      <div class="metric-icon-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/></svg>
+      </div>
+    </div>
+    <div class="metric-value" id="overviewOverallGoalProgress">0.0%</div>
+    <div class="metric-sub">Across all milestones</div>
+  </div>
+</div>
+
+<!-- Toolbar: Add New Goal -->
+<div class="toolbar">
+  <div>
+    <span class="badge badge-info">
+      <span class="badge-dot"></span> Smart Pace Calculations Enabled
+    </span>
+  </div>
+  <button class="btn btn-primary" onclick="openSavingsGoalModal()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+    Create Savings Goal
+  </button>
+</div>
+
+<!-- Goals Grid Container -->
+<div id="savingsGoalsContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem;">
+  <!-- Rendered via savings.js -->
+</div>
+
+<!-- Modal: Create / Edit Savings Goal -->
+<div class="modal-overlay" id="savingsGoalModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" id="savingsGoalModalTitle">Create Savings Goal</h3>
+      <button class="modal-close-btn" onclick="closeSavingsGoalModal()">✕</button>
+    </div>
+    <form id="savingsGoalForm" onsubmit="handleSavingsGoalSubmit(event)">
+      <input type="hidden" id="goalEditId" value="">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="g_name">Goal Name *</label>
+          <input type="text" class="form-control" id="g_name" required placeholder="e.g. Emergency Fund, New Laptop, Europe Trip">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="g_target">Target Amount *</label>
+            <input type="number" step="0.01" min="1" class="form-control" id="g_target" required placeholder="60000.00">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="g_current">Initial Saved Amount</label>
+            <input type="number" step="0.01" min="0" class="form-control" id="g_current" value="0.00">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="g_target_date">Target Date (Optional)</label>
+            <input type="date" class="form-control" id="g_target_date">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="g_description">Description / Notes</label>
+            <input type="text" class="form-control" id="g_description" placeholder="e.g. 6 months living expenses">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeSavingsGoalModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="g_submit_btn">Save Goal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Deposit / Contribute Funds -->
+<div class="modal-overlay" id="depositGoalModal">
+  <div class="modal-dialog" style="max-width: 420px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Deposit to Savings Goal</h3>
+      <button class="modal-close-btn" onclick="closeDepositGoalModal()">✕</button>
+    </div>
+    <form id="depositGoalForm" onsubmit="handleDepositSubmit(event)">
+      <input type="hidden" id="depositGoalId" value="">
+      <div class="modal-body">
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">
+          Add funds to <strong id="depositGoalName" style="color: var(--text-main);"></strong>.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="deposit_amount">Contribution Amount *</label>
+          <input type="number" step="0.01" min="0.01" class="form-control" id="deposit_amount" required placeholder="1000.00" autofocus>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeDepositGoalModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="deposit_submit_btn">Add Deposit</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/savings.js') }}"></script>
+{% endblock %}

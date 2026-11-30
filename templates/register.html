@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - Personal Finance Advisor Bot</title>
+  <meta name="description" content="Register for Personal Finance Advisor Bot to track expenses, set budgets, and receive AI financial insights.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+  <div class="auth-card" style="max-width: 480px;">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-desc">Start taking control of your financial journey</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div style="margin-bottom: 1.25rem;">
+          {% for category, message in messages %}
+            <div class="toast show toast-{{ category }}" style="position: static; margin-bottom: 0.5rem; max-width: 100%; transform: none; opacity: 1;">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('main.register_page') }}" id="registerForm" onsubmit="return validateRegisterForm()">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" class="form-control" id="username" name="username" placeholder="alex_doe" required autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="currency">Currency</label>
+          <select class="form-control" id="currency" name="currency">
+            <option value="₹">₹ - Indian Rupee (INR)</option>
+            <option value="$">$ - US Dollar (USD)</option>
+            <option value="€">€ - Euro (EUR)</option>
+            <option value="£">£ - British Pound (GBP)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" class="form-control" id="email" name="email" placeholder="alex@example.com" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" class="form-control" id="password" name="password" placeholder="At least 6 chars" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm</label>
+          <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Repeat password" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;" id="registerSubmitBtn">
+        Create My Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{{ url_for('main.login_page') }}">Sign In</a>
+    </div>
+  </div>
+
+  <script>
+    function validateRegisterForm() {
+      const p1 = document.getElementById("password").value;
+      const p2 = document.getElementById("confirm_password").value;
+      if (p1 !== p2) {
+        alert("Passwords do not match!");
+        return false;
+      }
+      return true;
+    }
+  </script>
+</body>
+</html>

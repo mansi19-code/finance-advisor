@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}AI Financial Advisor - Personal Finance Advisor Bot{% endblock %}
+{% block page_heading %}AI Financial Advisor{% endblock %}
+{% block page_subheading %}Personalized financial intelligence powered by Google Gemini AI & local analytical engine{% endblock %}
+
+{% block content %}
+<div class="advisor-layout">
+  <!-- Left Column: Suggested Queries & Controls -->
+  <div class="advisor-sidebar">
+    <!-- Engine Status Card -->
+    <div class="card" style="border-left: 4px solid var(--accent-purple);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span class="badge badge-info" id="advisorEngineBadge">
+          <span class="badge-dot"></span> AI Engine
+        </span>
+        <span style="font-size: 0.72rem; color: var(--text-dim);" id="advisorSourceTag">Gemini 2.5 Flash</span>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+        Insights are calculated directly from your actual logged income, expenses, budgets, and savings goals.
+      </div>
+    </div>
+
+    <!-- Suggested Query Chips -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom: 0.85rem;">Suggested Financial Audits</div>
+      
+      <button class="prompt-chip" onclick="askPresetQuery('How can I optimize my spending and save more money this month?')">
+        💡 How can I save more this month?
+      </button>
+
+      <button class="prompt-chip" onclick="askPresetQuery('Analyze my category spending patterns and highlight any overspending.')">
+        🔍 Identify potential overspending
+      </button>
+
+      <button class="prompt-chip" onclick="askPresetQuery('Evaluate my budget limits and utilization across all categories.')">
+        📊 Audit my budget allocations
+      </button>
+
+      <button class="prompt-chip" onclick="askPresetQuery('Assess my progress toward my active savings goals and recommend a monthly plan.')">
+        🎯 Review my savings goals trajectory
+      </button>
+
+      <button class="prompt-chip" onclick="askPresetQuery('Provide a full 360-degree monthly financial health checkup.')">
+        🩺 Complete financial health review
+      </button>
+    </div>
+  </div>
+
+  <!-- Right Column: Interactive Query & Advice Result -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <!-- Query Input Card -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Ask Your AI Financial Advisor</div>
+          <div class="card-subtitle">Ask anything about your budget, expenses, savings targets, or cash flow</div>
+        </div>
+      </div>
+
+      <form id="advisorQueryForm" onsubmit="handleAdvisorQuery(event)">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <textarea
+            class="form-control"
+            id="advisorUserQuery"
+            rows="3"
+            placeholder="e.g. How much should I allocate towards food and dining based on my current income?"
+            style="resize: vertical; min-height: 85px;"
+          ></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="font-size: 0.78rem; color: var(--text-dim);">
+            Press <kbd style="background: var(--bg-subtle); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--border-card);">Generate</kbd> to analyze your current month data.
+          </div>
+          <button type="submit" class="btn btn-primary" id="advisorSubmitBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+            </svg>
+            Generate AI Advice
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Advice Result Display Card -->
+    <div class="card advice-result-card" id="adviceResultCard">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="adviceResultTitle">Financial Health Analysis</div>
+          <div class="card-subtitle" id="adviceSourceSub">Awaiting inquiry</div>
+        </div>
+        <span class="badge badge-success" id="adviceStatusBadge" style="display: none;">Ready</span>
+      </div>
+
+      <!-- Loading State -->
+      <div id="adviceLoading" style="display: none; text-align: center; padding: 4rem 1rem;">
+        <div class="spinner" style="width: 36px; height: 36px; margin-bottom: 1rem;"></div>
+        <h4 style="font-size: 1.1rem; font-weight: 700;">Synthesizing Your Financial Profile...</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.35rem;">
+          Evaluating your income streams, category spending curves, budget thresholds, and savings goals.
+        </p>
+      </div>
+
+      <!-- Content State -->
+      <div id="adviceContent" style="display: none;">
+        <!-- Summary Box -->
+        <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.08)); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 1.25rem 1.4rem; margin-bottom: 1.25rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Executive Summary
+          </h4>
+          <p id="adviceSummaryText" style="font-size: 0.92rem; line-height: 1.6; color: var(--text-main);"></p>
+        </div>
+
+        <!-- Specific Observations / Insights -->
+        <div class="advice-section">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Key Observations & Patterns
+          </h4>
+          <ul id="adviceInsightsList"></ul>
+        </div>
+
+        <!-- Practical Recommendations -->
+        <div class="advice-section">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Practical Recommendations
+          </h4>
+          <ul id="adviceRecommendationsList"></ul>
+        </div>
+
+        <!-- Immediate Action Items -->
+        <div class="advice-section">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Immediate Action Items
+          </h4>
+          <ul id="adviceActionItemsList"></ul>
+        </div>
+
+        <!-- Mandatory Financial Guidance Disclaimer -->
+        <div class="disclaimer-banner" id="adviceDisclaimer">
+          Disclaimer: This guidance is informational and educational only. It is not professional, legal, or certified investment advice.
+        </div>
+      </div>
+
+      <!-- Initial Empty State -->
+      <div id="adviceInitial" style="text-align: center; padding: 4rem 1.5rem; color: var(--text-muted);">
+        <div class="empty-state-icon" style="background: rgba(99, 102, 241, 0.15); color: var(--accent-purple);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+          </svg>
+        </div>
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
+          Ready to Analyze Your Finances
+        </h3>
+        <p style="font-size: 0.88rem; max-width: 420px; margin: 0 auto 1.5rem auto;">
+          Select a recommended question from the left sidebar or enter your own query to receive tailored insights.
+        </p>
+        <button class="btn btn-sm btn-primary" onclick="askPresetQuery('Provide a full 360-degree monthly financial health checkup.')">
+          Run Financial Health Checkup
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/advisor.js') }}"></script>
+{% endblock %}

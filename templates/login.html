@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - Personal Finance Advisor Bot</title>
+  <meta name="description" content="Log in to your Personal Finance Advisor Bot account to manage expenses, budgets, savings, and AI insights.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Welcome Back</h1>
+      <p class="auth-desc">Sign in to your Personal Finance Advisor</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div style="margin-bottom: 1.25rem;">
+          {% for category, message in messages %}
+            <div class="toast show toast-{{ category }}" style="position: static; margin-bottom: 0.5rem; max-width: 100%; transform: none; opacity: 1;">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('main.login_page') }}" id="loginForm">
+      <div class="form-group">
+        <label class="form-label" for="email_or_user">Username or Email</label>
+        <input type="text" class="form-control" id="email_or_user" name="email_or_user" placeholder="alex or alex@example.com" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;" id="loginSubmitBtn">
+        Sign In to Dashboard
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account yet? <a href="{{ url_for('main.register_page') }}">Create an account</a>
+    </div>
+  </div>
+</body>
+</html>

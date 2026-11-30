@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Personal Finance Advisor Bot{% endblock %}</title>
+  <meta name="description" content="AI-Powered personal finance management platform for budgeting, expense tracking, savings goals, and smart financial guidance.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          FinanceBot
+          <span>AI Advisor</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Management</div>
+        <a href="{{ url_for('main.dashboard_page') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}" id="nav-dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/>
+            <rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+          </svg>
+          Dashboard
+        </a>
+
+        <a href="{{ url_for('main.income_page') }}" class="nav-item {% if active_page == 'income' %}active{% endif %}" id="nav-income">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" x2="12" y1="19" y2="5"/><polyline points="5 12 12 5 19 12"/>
+          </svg>
+          Income
+        </a>
+
+        <a href="{{ url_for('main.expenses_page') }}" class="nav-item {% if active_page == 'expenses' %}active{% endif %}" id="nav-expenses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" x2="12" y1="5" y2="19"/><polyline points="19 12 12 19 5 12"/>
+          </svg>
+          Expenses
+        </a>
+
+        <a href="{{ url_for('main.budget_page') }}" class="nav-item {% if active_page == 'budget' %}active{% endif %}" id="nav-budget">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+          </svg>
+          Budgets
+        </a>
+
+        <a href="{{ url_for('main.savings_page') }}" class="nav-item {% if active_page == 'savings' %}active{% endif %}" id="nav-savings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+          Savings Goals
+        </a>
+
+        <div class="nav-section-title">Insights & Reports</div>
+        <a href="{{ url_for('main.advisor_page') }}" class="nav-item {% if active_page == 'advisor' %}active{% endif %}" id="nav-advisor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+          </svg>
+          AI Advisor
+          <span class="nav-badge">Gemini</span>
+        </a>
+
+        <a href="{{ url_for('main.reports_page') }}" class="nav-item {% if active_page == 'reports' %}active{% endif %}" id="nav-reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+          </svg>
+          Reports & Analytics
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-snippet">
+          <div class="user-avatar" id="userAvatarInitial">
+            {{ current_user.username[0]|upper if current_user.is_authenticated else 'U' }}
+          </div>
+          <div class="user-meta">
+            <span class="user-name" id="sidebarUsername">{{ current_user.username if current_user.is_authenticated else 'User' }}</span>
+            <span class="user-email">{{ current_user.email if current_user.is_authenticated else '' }}</span>
+          </div>
+        </div>
+        <a href="{{ url_for('main.logout') }}" class="btn-icon" title="Log Out" style="color: var(--text-dim);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+          </svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Container -->
+    <div class="app-main">
+      <!-- Topbar Header -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+          </button>
+          <div class="page-title-wrap">
+            <h1>{% block page_heading %}Dashboard{% endblock %}</h1>
+            <div class="page-subtitle">{% block page_subheading %}Track, analyze, and optimize your finances{% endblock %}</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Currency Picker -->
+          <div class="currency-select-wrap" title="Preferred Currency Symbol">
+            <select id="userCurrencySelect" onchange="updateUserCurrency(this.value)">
+              <option value="₹" {% if current_user.is_authenticated and current_user.currency == '₹' %}selected{% endif %}>₹ INR</option>
+              <option value="$" {% if current_user.is_authenticated and current_user.currency == '$' %}selected{% endif %}>$ USD</option>
+              <option value="€" {% if current_user.is_authenticated and current_user.currency == '€' %}selected{% endif %}>€ EUR</option>
+              <option value="£" {% if current_user.is_authenticated and current_user.currency == '£' %}selected{% endif %}>£ GBP</option>
+            </select>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode">
+            <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+          </button>
+
+          <!-- Quick Action: AI Advisor -->
+          <a href="{{ url_for('main.advisor_page') }}" class="btn btn-sm btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+            </svg>
+            Ask AI
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Body Content -->
+      <main class="content-body">
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-bottom: 1.5rem;">
+              {% for category, message in messages %}
+                <div class="toast show toast-{{ category }}" style="position: static; margin-bottom: 0.5rem; max-width: 100%; transform: none; opacity: 1;">
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-dialog" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmModalTitle">Confirm Action</h3>
+        <button class="modal-close-btn" onclick="closeConfirmModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeConfirmModal()">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="confirmModalActionBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Global Shared Scripts -->
+  <script>
+    // Theme Management
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const htmlElem = document.documentElement;
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    htmlElem.setAttribute("data-theme", savedTheme);
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", () => {
+        const currentTheme = htmlElem.getAttribute("data-theme");
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+        htmlElem.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
+      });
+    }
+
+    // Mobile Sidebar Toggle
+    const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+    const appSidebar = document.getElementById("appSidebar");
+    if (mobileMenuToggle && appSidebar) {
+      mobileMenuToggle.addEventListener("click", () => {
+        appSidebar.classList.toggle("open");
+      });
+      document.addEventListener("click", (e) => {
+        if (!appSidebar.contains(e.target) && !mobileMenuToggle.contains(e.target) && appSidebar.classList.contains("open")) {
+          appSidebar.classList.remove("open");
+        }
+      });
+    }
+
+    // Global Toast Notification Helper
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add("show"), 10);
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Global Confirmation Dialog Helper
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById("confirmModal").classList.add("active");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.remove("active");
+      confirmCallback = null;
+    }
+
+    document.getElementById("confirmModalActionBtn").addEventListener("click", () => {
+      if (typeof confirmCallback === "function") {
+        confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    // Update User Currency Preference
+    async function updateUserCurrency(symbol) {
+      try {
+        const res = await fetch("/api/auth/currency", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ currency: symbol })
+        });
+        if (res.ok) {
+          showToast(`Currency updated to ${symbol}`, "success");
+          setTimeout(() => window.location.reload(), 500);
+        } else {
+          showToast("Failed to update currency", "error");
+        }
+      } catch (err) {
+        showToast("Error updating currency", "error");
+      }
+    }
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
