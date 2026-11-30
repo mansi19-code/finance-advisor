@@ -1,2 +1,2 @@
 [tool.vercel]
-entrypoint = "seed_demo_data:app"
+entrypoint = "index:app"
